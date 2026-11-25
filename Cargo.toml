@@ -1,0 +1,13 @@
+[package]
+name = "zellij-flow"
+version = "0.1.0"
+edition = "2021"
+authors = ["Cédric Delalande <cedric@delalande.me>"]
+description = "Background Zellij plugin for tab-per-purpose keybindings"
+license = "MIT"
+repository = "https://github.com/moskitohero/zellij-flow"
+
+[dependencies]
+zellij-tile = "=0.46.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
