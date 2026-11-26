@@ -49,8 +49,21 @@ enum Decision {
     NoStackTarget,
 }
 
+// Zellij appends an exit marker to the name of a tab whose only visible pane has exited.
+fn tab_is_named(tab: &TabInfo, name: &str) -> bool {
+    let reported = tab.name.as_str();
+    reported == name
+        || reported
+            .strip_suffix(" [ EXITED ] ")
+            .is_some_and(|base| base == name)
+        || reported
+            .strip_suffix(" ] ")
+            .and_then(|rest| rest.rsplit_once(" [ EXIT CODE: "))
+            .is_some_and(|(base, _)| base == name)
+}
+
 fn decide(focus: &Focus, tabs: &[TabInfo], manifest: &PaneManifest) -> Decision {
-    let Some(tab) = tabs.iter().find(|tab| tab.name == focus.tab) else {
+    let Some(tab) = tabs.iter().find(|tab| tab_is_named(tab, &focus.tab)) else {
         return Decision::CreateTab;
     };
     let panes = manifest
@@ -180,7 +193,7 @@ impl State {
             .tabs
             .as_ref()?
             .iter()
-            .find(|tab| tab.name == tab_name)?;
+            .find(|tab| tab_is_named(tab, tab_name))?;
         Some(
             self.panes
                 .as_ref()?
@@ -486,6 +499,23 @@ mod tests {
         assert_eq!(
             decide(&focus(None, true), &tabs, &panes),
             Decision::StackPane(1)
+        );
+    }
+
+    #[test]
+    fn finds_a_tab_whose_name_carries_an_exit_marker() {
+        let (mut tabs, panes) = fixture();
+        for name in ["AI [ EXITED ] ", "AI [ EXIT CODE: 2 ] "] {
+            tabs[0].name = name.into();
+            assert_eq!(
+                decide(&focus(Some("opencode"), false), &tabs, &panes),
+                Decision::FocusPane(2)
+            );
+        }
+        tabs[0].name = "AI2 [ EXITED ] ".into();
+        assert_eq!(
+            decide(&focus(Some("opencode"), false), &tabs, &panes),
+            Decision::CreateTab
         );
     }
 
