@@ -203,6 +203,13 @@ impl State {
         }
     }
 
+    fn created_pane(&self) -> Option<u32> {
+        let in_flight = self.in_flight.as_ref()?;
+        let previous = in_flight.existing_panes.as_ref()?;
+        let current = self.pane_ids(&in_flight.tab)?;
+        current.into_iter().find(|id| !previous.contains(id))
+    }
+
     fn check_timeout(&mut self) {
         let Some(in_flight) = &self.in_flight else {
             return;
@@ -222,6 +229,10 @@ impl State {
         }
         if !self.creation_observed() {
             return;
+        }
+        if let Some(id) = self.created_pane() {
+            // Zellij does not focus panes created under an explicit target.
+            focus_terminal_pane(id, false, false);
         }
         self.in_flight = None;
         while let Some(request) = self.pending.pop_front() {
