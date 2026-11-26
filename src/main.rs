@@ -129,11 +129,14 @@ impl ZellijPlugin for State {
             Event::TabUpdate(tabs) => self.tabs = Some(tabs),
             Event::PaneUpdate(panes) => self.panes = Some(panes),
             Event::Timer(_) => self.check_timeout(),
-            Event::ActionComplete(Action::NewBlockingPane { .. }, _, context) => {
+            Event::ActionComplete(Action::NewBlockingPane { .. }, pane_id, context) => {
                 if self.in_flight.as_ref().is_some_and(|flight| {
                     context.get("flow-creation") == Some(&flight.id.to_string())
                 }) {
                     self.in_flight = None;
+                    if pane_id.is_none() {
+                        self.show_error("pane creation failed");
+                    }
                 }
             }
             _ => {}
@@ -526,13 +529,13 @@ mod tests {
         };
         state.update(Event::ActionComplete(
             action.clone(),
-            None,
+            Some(PaneId::Terminal(9)),
             BTreeMap::from([("flow-creation".into(), "1".into())]),
         ));
         assert!(state.in_flight.is_some());
         state.update(Event::ActionComplete(
             action,
-            None,
+            Some(PaneId::Terminal(9)),
             BTreeMap::from([("flow-creation".into(), "2".into())]),
         ));
         assert!(state.in_flight.is_none());
