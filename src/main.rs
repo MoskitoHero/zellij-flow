@@ -64,7 +64,7 @@ fn decide(focus: &Focus, tabs: &[TabInfo], manifest: &PaneManifest) -> Decision 
         };
         if let Some(pane) = panes
             .iter()
-            .find(|pane| !pane.is_plugin && pane.title == *name)
+            .find(|pane| !pane.is_plugin && !pane.is_floating && pane.title == *name)
         {
             return if pane.is_focused {
                 Decision::GoToTab
@@ -416,6 +416,18 @@ mod tests {
                 is_plugin: true,
                 ..Default::default()
             },
+            PaneInfo {
+                id: 4,
+                title: "float".into(),
+                is_floating: true,
+                ..Default::default()
+            },
+            PaneInfo {
+                id: 5,
+                title: "hidden".into(),
+                is_suppressed: true,
+                ..Default::default()
+            },
         ];
         (
             tabs,
@@ -443,6 +455,15 @@ mod tests {
         assert_eq!(
             decide(&focus(Some("omp"), false), &tabs, &panes),
             Decision::StackPane(1)
+        );
+        assert_eq!(
+            decide(&focus(Some("float"), false), &tabs, &panes),
+            Decision::StackPane(1)
+        );
+        // Hidden members of a stack list are suppressed but still ours to focus.
+        assert_eq!(
+            decide(&focus(Some("hidden"), false), &tabs, &panes),
+            Decision::FocusPane(5)
         );
         assert_eq!(
             decide(&focus(Some("claude"), true), &tabs, &panes),

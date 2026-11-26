@@ -12,7 +12,7 @@ For each `focus` message the plugin looks at the current tabs and panes:
 | Otherwise                                                        | Run `command` in a new pane stacked in that tab     |
 
 The new pane is stacked under the focused tiled terminal pane, or the first tiled terminal pane if none is focused.
-Floating, suppressed and plugin panes are never used as stacking targets or matched by name.
+Floating, suppressed and plugin panes are never used as stacking targets. Floating and plugin panes are never matched by name; suppressed panes are, because stack-list mode hides the other members of a stack that way.
 
 ## Working directory
 
