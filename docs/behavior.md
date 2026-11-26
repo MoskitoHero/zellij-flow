@@ -8,7 +8,7 @@ For each `focus` message the plugin looks at the current tabs and panes:
 |------------------------------------------------------------------|-----------------------------------------------------|
 | No tab named `tab`                                               | Create the tab, running `command` in the first pane |
 | Tab exists, `new` is false, no `pane` given                      | Go to the tab                                       |
-| Tab exists, `new` is false, a terminal pane titled `pane` exists | Focus it (or just go to the tab if already focused) |
+| Tab exists, `new` is false, a terminal pane titled `pane` exists | Focus it (this also brings it above floating panes)    |
 | Otherwise                                                        | Run `command` in a new pane stacked in that tab     |
 
 The new pane is stacked under the focused tiled terminal pane, or the first tiled terminal pane if none is focused.

@@ -66,11 +66,7 @@ fn decide(focus: &Focus, tabs: &[TabInfo], manifest: &PaneManifest) -> Decision 
             .iter()
             .find(|pane| !pane.is_plugin && !pane.is_floating && pane.title == *name)
         {
-            return if pane.is_focused {
-                Decision::GoToTab
-            } else {
-                Decision::FocusPane(pane.id)
-            };
+            return Decision::FocusPane(pane.id);
         }
     }
     panes
@@ -446,7 +442,7 @@ mod tests {
         );
         assert_eq!(
             decide(&focus(Some("claude"), false), &tabs, &panes),
-            Decision::GoToTab
+            Decision::FocusPane(1)
         );
         assert_eq!(
             decide(&focus(Some("opencode"), false), &tabs, &panes),
